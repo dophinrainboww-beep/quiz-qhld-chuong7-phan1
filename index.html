@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 7 (Phần 1) — Một số nội dung chính trong quan hệ lao động — Nguyên lý quan hệ lao động</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 7 (Phần 1) — Một số nội dung chính trong quan hệ lao động</h1>
+    <p>120 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 120 câu, nộp bài mới chấm (tối đa 120 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/120</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/120</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Tiền lương là:", "options": {"A": "Số tiền trợ cấp hàng tháng", "B": "Số tiền nhận được do phần thưởng", "C": "Giá cả sức lao động", "D": "Hoa hồng nhận được sau bán hang"}, "answer": "C"}, {"n": 2, "q": "Đáp ứng những biến đổi về kinh tế, chính trị của đất nước là một trong các yêu cầu của:", "options": {"A": "Tiền lương thực tế", "B": "Tiền lương danh nghĩa", "C": "Tiền lương tối thiểu", "D": "Tiền thưởng"}, "answer": "C"}, {"n": 3, "q": "Nguyên nhân dẫn đến việc vi phạm kỷ luật lao động KHÔNG do yếu tố:", "options": {"A": "Ý thức người lao động", "B": "Văn bản quy định pháp luật", "C": "Cách thức quản lý của người sử dụng lao động", "D": "Truyền tải thông tin không kịp thời"}, "answer": "B"}, {"n": 4, "q": "Số tiền trả cho người lao động làm công việc đơn giản nhất, trong điều kiện môi trường lao động bình thường, chưa qua đào tạo là:", "options": {"A": "Tiền thưởng", "B": "Tiền lương danh nghĩa", "C": "Tiền Lương thực tế", "D": "Tiền lương tối thiểu"}, "answer": "D"}, {"n": 5, "q": "Tiền lương là:", "options": {"A": "Số tiền trợ cấp hàng tháng", "B": "Số tiền nhận được do phần thưởng", "C": "Giá cả sức lao động", "D": "Hoa hồng nhận được sau bán hang"}, "answer": "C"}, {"n": 6, "q": "Theo quy định của bộ luật lao động hiện nay, khi người lao động vi phạm nội quy lao động. người sử dụng lao động xử lý kỷ luật lao động cần:", "options": {"A": "Ngay lập tức đưa ra quyết định kỷ luật", "B": "Phải có sự tham gia của tổ chức đại diện người lao động", "C": "Phải có sự tham gia của người lao động", "D": "Phải có sự tham gia của người lao động và tổ chức đại diện người lao động"}, "answer": "D"}, {"n": 7, "q": "Mục đích của công tác an toàn, vệ sinh lao động KHÔNG phải :", "options": {"A": "Bảo đảm an toàn người lao động", "B": "Bồi dưỡng phục hồi kịp thời và duy trì sức khỏe người lao động", "C": "Bảo vệ người lao động tránh khỏi các bệnh nghề nghiệp", "D": "Thu kinh phí của người lao động"}, "answer": "D"}, {"n": 8, "q": "Hình thức trả lương cho người lao động do :", "options": {"A": "Người sử dụng lao động quyết định", "B": "Đại diện người lao động quyết định", "C": "Người lao động quyết định", "D": "Nhà nước quyết định"}, "answer": "A"}, {"n": 9, "q": "Người sử dụng lao động trả lương cho người lao động căn cứ vào :", "options": {"A": "Năng suất lao động và thời gian làm thêm giờ", "B": "Thời gian làm việc và chất lượng công việc", "C": "Thời gian làm thêm giờ và chất lượng công việc", "D": "Tiền lương đã thỏa thuận, năng suất lao động và chất lượng thực hiện công việc"}, "answer": "D"}, {"n": 10, "q": "Mọi hình thức và chế độ trả lương hiện tại cho người lao động đều là:", "options": {"A": "Phụ cấp lương", "B": "Trả thưởng", "C": "Trả lương thực tế?", "D": "Trả lương danh nghĩa?"}, "answer": "D"}, {"n": 11, "q": "Tiền lương người lao động được trả là do :", "options": {"A": "Người sử dụng lao động quyết định", "B": "Nhà nước quyết định", "C": "Thỏa thuận", "D": "Người lao động quyết định"}, "answer": "C"}, {"n": 12, "q": "Việc giám sát chấp hạ doanh nghiệp do: kỷ luật lao động tại :", "options": {"A": "Người sử dụng lao động được thực hiện", "B": "Người sử dụng lao động, tổ chức đại diện người lao động thực hiện", "C": "Tổ chức đại diện người lao động được thực hiện", "D": "Cơ quan quản lý nhà nước được thực hiện"}, "answer": "B"}, {"n": 13, "q": "Mục đích của việc thiết lập và duy trì kỷ luật lao động tại nơi làm việc là đề", "options": {"A": "Tăng cường đối thoại xã hội", "B": "Tăng doanh thu thông qua tiền phạt do vi phạm kỷ luật", "C": "Tăng lợi nhuận thông của tiền phạt do vi phạm kỷ luật", "D": "Quản lý điều hành quá trình lao động sản xuất"}, "answer": "D"}, {"n": 14, "q": "Điểm khác biệt cơ bản giữa tiền lương và các khoản thu nhập khác (lợi nhuận, cổ tức) là:", "options": {"A": "Tiền lương gắn với kết quả và thời gian lao động", "B": "Tiền lương do Nhà nước trả trực tiếp", "C": "Thu nhập khác luôn ổn định hơn tiền lương", "D": "Tiền lương không chịu ảnh hưởng của thị trường"}, "answer": "A"}, {"n": 15, "q": "Khi Nhà nước quy định mức lương tối thiểu quá cao, nguy cơ nào có thể xảy ra:", "options": {"A": "Tăng cơ hội việc làm cho lao động phổ thông", "B": "Doanh nghiệp cắt giảm tuyển dụng hoặc thay thế lao động bằng máy móc", "C": "Tăng khả năng thương lượng của công đoàn", "D": "Người lao động được hưởng nhiều phụ cấp hơn"}, "answer": "B"}, {"n": 16, "q": "Yếu tố nào quyết định lương thực tế của người lao động:", "options": {"A": "Giá cả thị trường và lạm phát", "B": "Hợp đồng lao động ký kết", "C": "Tên công việc và chức danh", "D": "Số năm công tác"}, "answer": "A"}, {"n": 17, "q": "Tình huống: Công nhân đình công đòi bổ sung bữa ăn ca đủ dinh dưỡng vì bữa ăn hiện tại quá thấp giá trị. Tranh chấp này phản ánh vấn đề:", "options": {"A": "Kỷ luật lao động", "B": "Quyền công đoàn", "C": "Chính sách phúc lợi doanh nghiệp", "D": "Thời giờ nghỉ ngơi"}, "answer": "C"}, {"n": 18, "q": "Một trong những nguyên nhân sâu xa của vi phạm quyền nghỉ ngơi của NLĐ là:", "options": {"A": "Do áp lực sản xuất và tiến độ đơn hàng gấp rút", "B": "Do người lao động tự nguyện không nghỉ", "C": "Do công đoàn không giám sát", "D": "Do Nhà nước chưa ban hành Bộ luật Lao động"}, "answer": "A"}, {"n": 19, "q": "Ý nghĩa quan trọng nhất của kỷ luật lao động đối với người lao động là:", "options": {"A": "Hạn chế quyền tự do cá nhân", "B": "Đảm bảo môi trường làm việc công bằng, trật tự", "C": "Tăng quyền lực tuyệt đối của người sử dụng lao động", "D": "Ngăn cản thương lượng tập thể"}, "answer": "B"}, {"n": 20, "q": "Khi xử lý kỷ luật lao động, điều kiện bắt buộc là:", "options": {"A": "Chỉ cần người sử dụng lao động quyết định", "B": "Phải có sự tham gia của tổ chức đại diện NLĐ tại cơ sở", "C": "Phải có ý kiến của cơ quan quản lý nhà nước", "D": "Phải thông ผ่าน tòa án lao động"}, "answer": "B"}, {"n": 21, "q": "Hành vi nào được coi là bạo hành tinh thần tại nơi làm việc:", "options": {"A": "Giữ giấy tờ tùy thân của công nhân", "B": "Ép buộc làm việc quá giờ liên tục", "C": "Chửi bới, nhục mạ, cô lập người lao động", "D": "Không cung cấp găng tay bảo hộ"}, "answer": "C"}, {"n": 22, "q": "Quyền công đoàn quan trọng nhất trong việc bảo vệ NLĐ là:", "options": {"A": "Tham gia xây dựng chính sách và giám sát thực hiện", "B": "Ban hành nội quy lao động", "C": "Định mức sản xuất của doanh nghiệp", "D": "Tuyển dụng và sa thải lao động"}, "answer": "A"}, {"n": 23, "q": "Người lao động từ chối làm việc vì thấy môi trường nguy hiểm, đe dọa tính mạng. Theo pháp luật, hành vi này:", "options": {"A": "Bị coi là vi phạm kỷ luật lao động", "B": "Được pháp luật bảo vệ và vẫn hưởng lương", "C": "Phải bồi thường thiệt hại cho doanh nghiệp", "D": "Chỉ hợp pháp nếu có sự đồng ý bằng văn bản của công đoàn Đ C ỀƯƠ NG ÔN T P NGUYÊN LÝ QUAN H LAO Đ Ậ Ệ Ộ NG"}, "answer": "B"}, {"n": 24, "q": "Quan h lao đ ng cá nhân đ ệ ộ ượ c ghi nh n b i: ậ ở", "options": {"A": "H p đ ng lao đ ng ợ ồ ộ", "B": "N i quy lao đ ng ộ ộ", "C": "Th a ỏướ c lao đ ng t p th ộ ậ ể", "D": "Ch ng nh n kinh doanh ứ ậ"}, "answer": "A"}, {"n": 25, "q": "Các nguyên t c c b n khi v n hành quan h lao đ ng là: ắ ơ ả ậ ệ ộ", "options": {"A": "Tôn tr ng, h p tác tích c c, th ọ ợ ự ươ ng l ượ ng, l ng nghe ắ", "B": "Tôn tr ng, h p tác tích c c, th ọ ợ ự ươ ng l ượ ng, t đ nh đo t ựị ạ", "C": "Tôn tr ng, c nh tranh, th ọ ạ ươ ng l ượ ng, l ng nghe ắ", "D": "T đ nh đo t, c nh tranh, th ựị ạ ạ ươ ng l ượ ng, l ng nghe ắ"}, "answer": "A"}, {"n": 26, "q": "Tôn tr ng trong quan h lao đ ng nói v : ọ ệ ộ ề", "options": {"A": "Tôn tr ng l i ích kinh t ọ ợ ế", "B": "Tôn tr ng b n s c văn hóa ọ ả ắ", "C": "Tôn tr ng pháp lu t và tôn tr ng l n nhau ọ ậ ọ ẫ", "D": "T t c các đáp án đ u đúng ấ ả ề"}, "answer": "C"}, {"n": 27, "q": ".......là nguyên t c cho phép phát huy và h i t s c m nh cá nhân vào th c ắ ộ ụứ ạ ự hi n nh ng nhi m v chung: ệ ữ ệ ụ", "options": {"A": "Th u c m ấ ả", "B": "T p th ậ ể", "C": "H p tác ợ", "D": "T đ nh đo t ựị ạ"}, "answer": "C"}, {"n": 28, "q": "quan h lao đ ng không bao g m: ệ ộ ồ", "options": {"A": "Ng ườ i lao đ ng ộ", "B": "Ng ườ i s d ng lao đ ng ửụ ộ", "C": "Qu c gia và c ng đ ng xã h i ố ộ ồ ộ", "D": "Khách hàng"}, "answer": "D"}, {"n": 29, "q": "Ng ườ i tham gia vào m t …. mà theo đó h ph i th c hi n m t s công vi c ộ ọ ả ự ệ ộ ố ệ nh t đ nh trong m t đi u ki n nh t đ nh, đ ấ ị ộ ề ệ ấ ị ượ c cung c p các công c lao đ ng c n ấ ụ ộ ầ thi t và nh n đ ế ậ ượ c m t kho n thù lao theo th a thu n t phía ng ộ ả ỏ ậ ừ ườ i thuê lao đ ng ộ", "options": {"A": "N i quy lao đ ng ộ ộ", "B": "Th a ỏướ c lao đ ng ộ", "C": "H p đ ng lao đ ng ợ ồ ộ", "D": "Biên b n ghi nh ả ớ"}, "answer": "C"}, {"n": 30, "q": "Ở Vi t Nam, t ch c đ i di n c a ng ệ ổ ứ ạ ệ ủ ườ i lao đ ng là: ộ", "options": {"A": "T ch c lao đ ng qu c t ổ ứ ộ ố ế", "B": "Phòng th ươ ng m i công nghi p Vi t Nam ạ ệ ệ", "C": "Ủ y ban quan h lao đ ng ệ ộ", "D": "T ng liên đoàn lao đ ng Vi t Nam-- ổ ộ ệ  Còn T ch c đ i di n c a ng ổ ứ ạ ệ ủ ườ i s d ng lao đ ng (doanh nghi p) là Phòng ửụ ộ ệ th ươ ng m i công nghi p Vi t Nam. ạ ệ ệ"}, "answer": "D"}, {"n": 31, "q": "Ch th trong c ch hai bên là: ủ ể ơ ế", "options": {"A": "Ng ườ i lao đ ng và công đoàn ộ", "B": "Ng ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ", "C": "Ng ườ i s d ng lao đ ng và nhà n ửụ ộ ướ c", "D": "Ng ườ i lao đ ng và nhà n ộ ướ c"}, "answer": "B"}, {"n": 32, "q": "C ch hai bên v n hành c p: ơ ế ậ ởấ", "options": {"A": "Ngành và doanh nghi p ệ", "B": "Ngành và Qu c gia ố", "C": "Qu c gia và Qu c t ố ố ế", "D": "Doanh nghi p và Qu c gia ệ ố"}, "answer": "A"}, {"n": 33, "q": "N i dung c n gi i quy t trong c ch hai bên: ộ ầ ả ế ơ ế", "options": {"A": "V n đ đ c thù c a Ngành ấ ềặ ủ", "B": "V n đ đ c thù c a Doanh nghi p ấ ềặ ủ ệ", "C": "V n đ đ c thù c a Ngành và Doanh nghi p ấ ềặ ủ ệ", "D": "V n đ c a Qu c gia ấ ềủ ố"}, "answer": "C"}, {"n": 34, "q": "Theo cách phân lo i tiêu chu n lao đ ng v n i dung, \"ti n l ạ ẩ ộ ềộ ề ươ ng\" thu c ộ lo i tiêu chu n: ạ ẩ", "options": {"A": "Tiêu chu n v đi u ki n làm vi c ẩ ề ề ệ ệ", "B": "Tiêu chu n v thù lao lao đ ng ẩ ề ộ", "C": "Tiêu chu n pháp lý ẩ", "D": "Tiêu chu n th a thu n ẩ ỏ ậ"}, "answer": "B"}, {"n": 35, "q": "Theo cách th c phân lo i v n i dung, \"th i gian làm vi c, th i gian ngh ứ ạ ềộ ờ ệ ờ ỉ ng i\" thu c lo i tiêu chu n: ơ ộ ạ ẩ", "options": {"A": "Tiêu chu n v đi u ki n làm vi c ẩ ề ề ệ ệ", "B": "Tiêu chu n v thù lao lao đ ng ẩ ề ộ", "C": "Tiêu chu n pháp lý ẩ", "D": "Tiêu chu n th a thu n ẩ ỏ ậ"}, "answer": "A"}, {"n": 36, "q": "Tiêu chu n lao đ ng đ ẩ ộ ượ c hi u là: ể", "options": {"A": "C ch đ các bên xác đ nh quy n và l i ích c a mình ơ ếể ị ề ợ ủ", "B": "Văn b n pháp lý do nhà n ả ướ c ban hành", "C": "Chu n m c v đi u ki n làm vi c và thù lao lao đ ng đ ẩ ự ề ề ệ ệ ộ ượ c ban hành các c p ở ấ", "D": "Các công ướ c c a qu c t ủ ố ế"}, "answer": "C"}, {"n": 37, "q": "Ch th tham gia vào đ i tho i xã h i trong quan h lao đ ng các c p ủ ể ố ạ ộ ệ ộ ở ấ bao g m: ồ", "options": {"A": "Ch có ng ỉ ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ", "B": "Ch có ng ỉ ườ i lao đ ng và công đoàn ộ", "C": "Ch có ng ỉ ườ i s d ng lao đ ng và nhà n ửụ ộ ướ c", "D": "Ng ườ i lao đ ng, ng ộ ườ i s d ng lao đ ng và nhà n ửụ ộ ướ c."}, "answer": "D"}, {"n": 38, "q": "T m quan tr ng c a đ i tho i xã h i đ i v i ng ầ ọ ủ ố ạ ộ ố ớ ườ i lao đ ng là: ộ", "options": {"A": "Phát tri n kh năng cá nhân ể ả", "B": "Mang l i l i nhu n cho doanh nghi p ạợ ậ ệ", "C": "Phát tri n kinh t - xã h i ể ế ộ", "D": "Thu hút đ u t n ầ ư ướ c ngoài"}, "answer": "A"}, {"n": 39, "q": "T m quan tr ng c a đ i tho i xã h i trong quan h lao đ ng v i ng ầ ọ ủ ố ạ ộ ệ ộ ớ ườ i s ử d ng lao đ ng là: ụ ộ", "options": {"A": "Tăng năng su t lao đ ng ấ ộ", "B": "Ổ n đ nh kinh t - xã h i ị ế ộ", "C": "Phát tri n năng l c cá nhân ng ể ự ườ i lao đ ng ộ", "D": "Tăng đoàn k t, t ế ươ ng tr gi a ng ợ ữ ườ i lao đ ng ộ"}, "answer": "A"}, {"n": 40, "q": "T m quan tr ng c a đ i tho i xã h i trong quan h lao đ ng v i xã h i là: ầ ọ ủ ố ạ ộ ệ ộ ớ ộ", "options": {"A": "Tăng năng su t lao đ ng doanh nghi p ấ ộ ệ", "B": "Phòng ng a xung đ t trong doanh nghi p ừ ộ ệ", "C": "Nâng cao uy tín, th ươ ng hi u c a doanh nghi p ệ ủ ệ", "D": "Tăng s c h p d n và thu hút đ u t n ứ ấ ẫ ầ ư ướ c ngoài"}, "answer": "D"}, {"n": 41, "q": "B Lu t Lao đ ng hi n nay c a Vi t Nam đ nh nghĩa tranh ch p lao đ ng ộ ậ ộ ệ ủ ệ ị ấ ộ là tranh ch p v : ấ ề", "options": {"A": "Quy n, nghĩa v và l i ích phát sinh gi a các bên trong quan h lao đ ng ề ụ ợ ữ ệ ộ", "B": "Quy n, nghĩa v và trách nhi m phát sinh gi a các bên trong quan h lao đ ng ề ụ ệ ữ ệ ộ", "C": "Quy n và ph m vi tranh ch p phát sinh gi a các bên trong quan h lao đ ng ề ạ ấ ữ ệ ộ", "D": "Quy n kh i ki n và hòa gi i phát sinh gi a các bên trong quan h lao đ ng ề ở ệ ả ữ ệ ộ"}, "answer": "A"}, {"n": 42, "q": "Tranh ch p lao đ ng v quy n là: ấ ộ ề ề", "options": {"A": "Tranh ch p v nh ng nguy n v ng c a ng ấ ề ữ ệ ọ ủ ườ i lao đ ng ộ", "B": "Tranh ch p v nh ng đi u kho n đã đ ấ ề ữ ề ả ượ c thi t l p thành văn b n ế ậ ả", "C": "Tranh ch p v nh ng đi u ch nh c a ng ấ ề ữ ề ỉ ủ ườ i s d ng lao đ ng ửụ ộ", "D": "Tranh ch p v nh ng đi u kho n đang đ ấ ề ữ ề ả ượ c thi t l p ế ậ"}, "answer": "B"}, {"n": 43, "q": "Tranh ch p lao đ ng v l i ích là: ấ ộ ềợ", "options": {"A": "Tranh ch p v th c hi n Th a ấ ề ự ệ ỏướ c lao đ ng t p th ộ ậ ể", "B": "Tranh ch p v nh ng đi u kho n đã đ ấ ề ữ ề ả ượ c thi t l p ế ậ", "C": "Tranh ch p v nh ng đi u kho n ch a đ ấ ề ữ ề ả ư ượ c thi t l p ế ậ", "D": "Tranh ch p v th c hi n N i quy lao đ ng ấ ề ự ệ ộ ộ"}, "answer": "C"}, {"n": 44, "q": "Tranh ch p lao đ ng cá nhân là: ấ ộ", "options": {"A": "Tranh ch p gi a nh ng ng ấ ữ ữ ườ i qu n lý v i nhau ả ớ", "B": "Tranh ch p gi a cán b công đoàn và ng ấ ữ ộ ườ i s d ng lao đ ng ửụ ộ", "C": "Tranh ch p gi a nh ng ng ấ ữ ữ ườ i lao đ ng v i nhau ộ ớ", "D": "Tranh ch p gi a cá nhân ng ấ ữ ườ i lao đ ng v i ng ộ ớ ườ i s d ng lao đ ng ửụ ộ"}, "answer": "D"}, {"n": 45, "q": "C ch đi u ch nh, xác đ nh ti n l ơ ế ề ỉ ị ề ươ ng c p qu c gia là c ch : ấ ố ơ ế", "options": {"A": "3 bên", "B": "2 bên", "C": "1 bên", "D": "4 bên"}, "answer": "A"}, {"n": 46, "q": "C ch đi u ch nh, xác đ nh ti n l ơ ế ề ỉ ị ề ươ ng c p doanh nghi p là c ch : ấ ệ ơ ế", "options": {"A": "3 bên", "B": "2 bên", "C": "1 bên", "D": "4 bên"}, "answer": "B"}, {"n": 47, "q": "Ti n l ề ươ ng là:", "options": {"A": "S ti n tr c p hàng tháng ố ề ợấ", "B": "S ti n nh n đ ố ề ậ ượ c do ph n th ầ ưở ng", "C": "Giá c s c lao đ ng ảứ ộ", "D": "Hoa h ng nh n đ ồ ậ ượ c sau bán hang"}, "answer": "C"}, {"n": 48, "q": "S ti n tr cho ng ố ề ả ườ i lao đ ng làm công vi c đ n gi n nh t, trong đi u ộ ệ ơ ả ấ ề ki n môi tr ệ ườ ng lao đ ng bình th ộ ườ ng, ch a qua đào t o là: ư ạ", "options": {"A": "Ti n th ề ưở ng", "B": "Ti n l ề ươ ng danh nghĩa", "C": "Ti n L ề ươ ng th c t ự ế", "D": "Ti n l ề ươ ng t i thi u ố ể"}, "answer": "D"}, {"n": 49, "q": "Ng ườ i lao đ ng có trình đ nh n th c cao th ộ ộ ậ ứ ườ ng giúp cho:", "options": {"A": "Các bên hi u nhau d dàng h n ể ễ ơ", "B": "Các bên hi u nhau khó khăn h n ể ơ", "C": "Các bên không th hi u nhau ể ể", "D": "Các bên không th đ t th a thu n chung ểạ ỏ ậ"}, "answer": "A"}, {"n": 50, "q": "Quá trình h i nh p qu c t có th d n t i: ộ ậ ố ế ểẫ ớ", "options": {"A": "Ng ườ i lao đ ng m t vi c làm ộ ấ ệ", "B": "H i nh p v tiêu chu n lao đ ng ộ ậ ề ẩ ộ", "C": "Ng ườ i lao đ ng b thay th ộ ị ế", "D": "T t c đáp án đ u đúng ấ ả ề"}, "answer": "D"}, {"n": 51, "q": "Tùy theo v th , quy n l c các bên mà m i bên có l i th h n trong đàm ị ế ề ự ỗ ợ ếơ phán, đi u này th hi n: ề ể ệ", "options": {"A": "Quan h lao đ ng bình đ ng ệ ộ ẳ", "B": "Quan h lao đ ng không bình đ ng ệ ộ ẳ", "C": "Quan h lao đ ng th ng nh t ệ ộ ố ấ", "D": "Quan h lao đ ng mâu thu n ệ ộ ẫ"}, "answer": "B"}, {"n": 52, "q": "Trong quan h lao đ ng, các hi p h i doanh nghi p đ ệ ộ ệ ộ ệ ượ c thành l p v i ậ ớ m c đích: ụ", "options": {"A": "B o v l i ích ng ả ệợ ườ i s d ng lao đ ng ửụ ộ", "B": "B o v l i ích ng ả ệợ ườ i lao đ ng ộ", "C": "B o v l i ích c a đ i tác ả ệợ ủ ố", "D": "B o v l i ích nhà n ả ệợ ướ c"}, "answer": "A"}, {"n": 53, "q": "Công đoàn d t may Vi t Nam là: ệ ệ", "options": {"A": "Công đoàn doanh nghi p ệ", "B": "Công đoàn ngành", "C": "Công đoàn đa doanh nghi p ệ", "D": "Công đoàn c p qu c gia ấ ố"}, "answer": "B"}, {"n": 54, "q": "Ng ườ i lao đ ng trong m t khu công nghi p liên k t l i v i nhau là th c ộ ộ ệ ế ạ ớ ự hi n: ệ", "options": {"A": "Liên k t theo ngành ế", "B": "Liên k t theo đ a lý ế ị", "C": "Liên k t theo đ c đi m doanh nghi p ế ặ ể ệ", "D": "Liên k t theo ngu n g c v n đ u t ế ồ ố ố ầ ư"}, "answer": "B"}, {"n": 55, "q": "S n ph m đ u ra c a c ch hai bên và ba bên là: ả ẩ ầ ủ ơ ế", "options": {"A": "Tiêu chu n lao đ ng ẩ ộ", "B": "Tiêu chu n xã h i ẩ ộ", "C": "Tiêu chu n kinh t ẩ ế", "D": "Tiêu chu n chính tr ẩ ị"}, "answer": "A"}, {"n": 56, "q": "C ch ba bên ch y u ho t đ ng c p: ơ ế ủế ạ ộ ởấ", "options": {"A": "Ngành, đ a ph ị ươ ng và doanh nghi p ệ", "B": "Đ a ph ị ươ ng, qu c gia và qu c t ố ố ế", "C": "Ngành, đ a ph ị ươ ng và qu c gia ố", "D": "Ngành, qu c gia và qu c t ố ố ế"}, "answer": "B"}, {"n": 57, "q": "Vai trò c a th a ủ ỏướ c lao đ ng t p th KHÔNG bao g m: ộ ậ ể ồ", "options": {"A": "Phòng ng a xung đ t gi a ng ừ ộ ữ ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ", "B": "Hài hòa l i ích c a ng ợ ủ ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ", "C": "G n k t ng ắ ế ườ i lao đ ng v i t ch c ộ ớ ổ ứ", "D": "Đ t l i ích c a ng ặ ợ ủ ườ i lao đ ng lên trên h t ộ ế"}, "answer": "D"}, {"n": 58, "q": "Nguyên t c khi xây d ng th a ắ ự ỏướ c lao đ ng t p th : ộ ậ ể", "options": {"A": "Không trái quy đ nh c a pháp lu t ị ủ ậ", "B": "L i ích ng ợ ườ i lao đ ng là t i th ộ ố ượ ng", "C": "L i ích c a doanh nghi p là t i th ợ ủ ệ ố ượ ng", "D": "Hai bên c nh tranh công b ng đ hài hòa v l i ích ạ ằ ể ềợ"}, "answer": "A"}, {"n": 59, "q": "Th a ỏướ c lao đ ng t p th KHÔNG đ ộ ậ ể ượ c ký k t : ếở", "options": {"A": "C p doanh nghi p ấ ệ", "B": "C p ngành ấ", "C": "C p đa doanh nghi p ấ ệ", "D": "C p đ a ph ấ ị ươ ng"}, "answer": "D"}, {"n": 60, "q": "Trong quan h lao đ ng, th ệ ộ ươ ng l ượ ng t p th di n ra : ậ ể ễ ở", "options": {"A": "C p doanh nghi p ấ ệ", "B": "C p ngành ấ", "C": "C p đa doanh nghi p ấ ệ", "D": "T t c đáp án đ u đúng ấ ả ề"}, "answer": "D"}, {"n": 61, "q": "Ho t đ ng chia s thông tin trong quan h lao đ ng th ạ ộ ẻ ệ ộ ườ ng là:", "options": {"A": "Thông báo b ng văn b n ằ ả", "B": "Th ươ ng l ượ ng t p th ậ ể", "C": "Gi i quy t khi u n i n i b ả ế ế ạ ộ ộ", "D": "Gi i quy t tranh ch p lao đ ng ả ế ấ ộ"}, "answer": "A"}, {"n": 62, "q": "Khi đình công x y ra trong m t doanh ngh p, c quan có trách nhi m ả ộ ệ ơ ệ đ ng ra gi i quy t đình công ph i: ứ ả ế ả", "options": {"A": "Xúc ti n m t cu c th ế ộ ộ ươ ng l ượ ng gi a hai bên ữ", "B": "K lu t ng ỷ ậ ườ i lao đ ng ộ", "C": "K lu t ng ỷ ậ ườ i s d ng lao đ ng ửụ ộ", "D": "Yêu c u c quan an ninh can thi p ầ ơ ệ"}, "answer": "A"}, {"n": 63, "q": "B t kỳ quy t đ nh hành chính nào c a t công tác liên ngành v gi i quy t ấ ế ị ủ ổ ề ả ế đình công có th tr thành: ể ở", "options": {"A": "Không quan tr ng đ i v i ng ọ ố ớ ườ i lao đ ng ộ", "B": "Ti n l cho nh ng cu c đình công khác ề ệ ữ ộ", "C": "Không quan tr ng đ i v i ng ọ ố ớ ườ i s d ng lao đ ng ửụ ộ", "D": "Ch mang tính ch t minh h a, không có th t ỉ ấ ọ ậ"}, "answer": "B"}, {"n": 64, "q": "Trong doanh nghi p quy n lãnh đ o đình công thu c v : ệ ề ạ ộ ề", "options": {"A": "T ch c đ i di n c p trên c a ng ổ ứ ạ ệ ấ ủ ườ i lao đ ng ộ", "B": "Hi p h i doanh nghi p ệ ộ ệ", "C": "T ch c đ i di n ng ổ ứ ạ ệ ườ i lao đ ng c s ộ ởơ ở", "D": "T ch c đ i di n c a ng ổ ứ ạ ệ ủ ườ i s d ng lao đ ng ửụ ộ"}, "answer": "C"}, {"n": 65, "q": "Đáp ng nh ng bi n đ i v kinh t , chính tr c a đ t n ứ ữ ế ổ ề ế ịủ ấ ướ c là m t trong các ộ yêu c u c a: ầ ủ", "options": {"A": "Ti n l ề ươ ng th c t ự ế", "B": "Ti n l ề ươ ng danh nghĩa", "C": "Ti n l ề ươ ng t i thi u ố ể", "D": "Ti n th ề ưở ng"}, "answer": "C"}, {"n": 66, "q": "Nguyên nhân d n đ n vi c vi ph m k lu t lao đ ng KHÔNG do y u t : ẫ ế ệ ạ ỷ ậ ộ ế ố", "options": {"A": "Ý th c ng ứ ườ i lao đ ng ộ", "B": "Văn b n quy đ nh pháp lu t ả ị ậ", "C": "Cách th c qu n lý c a ng ứ ả ủ ườ i s d ng lao đ ng ửụ ộ", "D": "Truy n t i thông tin không k p th i ề ả ị ờ"}, "answer": "B"}, {"n": 67, "q": "Đ công đoàn c s đ ể ơ ởượ c đ c l p v i ch s d ng lao đ ng c n ph i có ộ ậ ớ ủửụ ộ ầ ả các y u t , KHÔNG bao g m: ế ố ồ", "options": {"A": "Đ ượ c s đ ng ý c a c quan qu n lý nhà n ựồ ủ ơ ả ướ c v lao đ ng ề ộ", "B": "Đ c l p v nhân s ộ ậ ề ự", "C": "Đ c l p v tài chính ộ ậ ề", "D": "Đ ượ c pháp lu t b o v đ y đ ậ ả ệầ ủ"}, "answer": "A"}, {"n": 68, "q": "M t trong nh ng ch c năng c a công đoàn là b o v quy n và l i ích h p ộ ữ ứ ủ ả ệ ề ợ ợ pháp cho:", "options": {"A": "Ng ườ i lao đ ng ộ", "B": "Đ a ph ị ươ ng", "C": "Ng ườ i s d ng lao đ ng ửụ ộ", "D": "Nhà n ướ c"}, "answer": "A"}, {"n": 69, "q": "Đ t ch c đình công h p pháp, công đoàn ph i: ểổ ứ ợ ả", "options": {"A": "V n đ ng ng ậ ộ ườ i lao đ ng t nh ng doanh nghi p khác tham gia ộ ừ ữ ệ", "B": "Không công khai danh tính ban t ch c ổ ứ", "C": "Ti n hành l y ý ki n ng ế ấ ế ườ i lao đ ng b ng văn b n ộ ằ ả", "D": "Không c n thông báo cho ng ầ ườ i s d ng lao đ ng ửụ ộ"}, "answer": "C"}, {"n": 70, "q": "C ch hai bên là cách th c mà ng ơ ế ứ ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ gi i quy t v n đ theo h ả ế ấ ề ướ ng:", "options": {"A": "Đ u tranh ấ", "B": "H p tác ợ", "C": "Nh ượ ng b ộ", "D": "Th a hi p ỏ ệ"}, "answer": "B"}, {"n": 71, "q": "Thành ph n tham gia trong cu c h p công đoàn và ng ầ ộ ọ ườ i lao đ ng trong ộ doanh nghi p, t ch c là: ệ ổ ứ", "options": {"A": "Ban ch p hành công đoàn ấ", "B": "Ban ch p hành công đoàn và ng ấ ườ i lao đ ng ộ", "C": "Ban ch p hành công đoàn v i ng ấ ớ ườ i s d ng lao đ ng ửụ ộ", "D": "Ban ch p hành công đoàn, ng ấ ườ i lao đ ng và ng ộ ườ i s d ng lao đ ng ửụ ộ"}, "answer": "B"}, {"n": 72, "q": "Ng ườ i s d ng lao đ ng đang có tranh ch p lao đ ng v i công nhân ửụ ộ ấ ộ ớ Nguy n Văn A v th c hi n đi u kho n thanh toán ti n làm thêm gi . Theo cách ễ ề ự ệ ề ả ề ờ phân lo i tranh ch p lao đ ng t p th , đây là tranh ch p lao đ ng: ạ ấ ộ ậ ể ấ ộ", "options": {"A": "T p th ậ ể", "B": "T p h p ậ ợ", "C": "Cá nhân", "D": "Có t ch c ổ ứ"}, "answer": "C"}, {"n": 73, "q": "M c đích c a công tác an toàn, v sinh lao đ ng KHÔNG ph i: ụ ủ ệ ộ ả", "options": {"A": "B o đ m an toàn ng ả ả ườ i lao đ ng ộ", "B": "B i d ồ ưỡ ng ph c h i k p th i và duy trì s c kh e ng ụ ồ ị ờ ứ ỏ ườ i lao đ ng ộ", "C": "B o v ng ả ệ ườ i lao đ ng tránh kh i các b nh ngh nghi p ộ ỏ ệ ề ệ", "D": "Thu kinh phí ng ườ i lao đ ng ộ"}, "answer": "D"}, {"n": 74, "q": "Khi xem xét quan h lao đ ng theo quá trình là ph i xem xét nh ng m i ệ ộ ả ữ ố quan h lao đ ng th i đi m: ệ ộ ở ờ ể", "options": {"A": "Trong quá trình s d ng và đào t o lao đ ng ửụ ạ ộ", "B": "Tr ướ c, trong và sau quá trình mua bán s c lao đ ng ứ ộ", "C": "Tr ướ c và trong quá trình mua bán, s d ng s c lao đ ng ửụ ứ ộ", "D": "Trong quá trình mua bán và s d ng s c lao đ ng. ửụ ứ ộ"}, "answer": "B"}, {"n": 75, "q": "Xét theo di n bi n c a quá trình quan h lao đ ng, tranh ch p lao đ ng ễ ế ủ ệ ộ ấ ộ th ườ ng:", "options": {"A": "Xu t phát t nguy n v ng chính đáng c a NLĐ ấ ừ ệ ọ ủ", "B": "Xu t phát t nh ng xung đ t không đ ấ ừ ữ ộ ượ c hòa gi i ả", "C": "Xu t phát t nguy n v ng chính đáng c a NSDLĐ ấ ừ ệ ọ ủ", "D": "Xu t phát t quy đ nh c a pháp lu t lao đ ng ấ ừ ị ủ ậ ộ"}, "answer": "B"}, {"n": 76, "q": "Vai trò c a hòa gi i viên trong qui trình gi i quy t tranh ch p lao đ ng là: ủ ả ả ế ấ ộ", "options": {"A": "Đ a ra các ph n quy t v v tranh ch p ư ả ế ềụ ấ", "B": "Đ a ra các quy t đ nh v v tranh ch p ư ế ị ềụ ấ", "C": "Giúp các bên gi m b t thái đ thù đ ch ả ớ ộ ị", "D": "Gi i quy t đúng sai v v tranh ch p ả ế ềụ ấ"}, "answer": "C"}, {"n": 77, "q": "Tr ng tài viên trong qui trình gi i quy t tranh ch p lao đ ng là ọ ả ế ấ ộ", "options": {"A": "Do công đoàn thuê đ quy t đ nh v v tranh ch p ể ế ị ềụ ấ", "B": "Do NLĐ thuê đ quy t đ nh v v tranh ch p ể ế ị ềụ ấ", "C": "Do NSDLĐ thuê đ quy t đ nh v v tranh ch p ể ế ị ềụ ấ", "D": "Bên trung gian th 3 sẽ đ a ra quy t đ nh v v tranh ch p ứ ư ế ị ềụ ấ"}, "answer": "D"}, {"n": 78, "q": "M t trong nh ng đ c đi m c a đình công khác v i lãn công là: ộ ữ ặ ể ủ ớ", "options": {"A": "G n v i tranh ch p lao đ ng ắ ớ ấ ộ", "B": "Có t ch c ổ ứ", "C": "Đ a yêu sách v i NSDLĐ ư ớ", "D": "Ng ng vi c t m th i và r i kh i v trí làm vi c ừ ệ ạ ờ ờ ỏ ị ệ"}, "answer": "D"}, {"n": 79, "q": "NLĐ tham gia vào đình công:", "options": {"A": "Đ ượ c tr đ l ảủươ ng", "B": "Không đ ượ c h ưở ng l ươ ng", "C": "Đ ượ c tr vào ngày ngh h ng năm ừ ỉ ằ", "D": "Đ ượ c h ưở ng m c l ứ ươ ng t i thi u ố ể"}, "answer": "B"}, {"n": 80, "q": "Tranh ch p lao đ ng đ ấ ộ ượ c phân lo i theo: ạ", "options": {"A": "Ch th , n i dung ủ ể ộ", "B": "Tính ch t, m c đ ấ ứ ộ", "C": "Đ i t ố ượ ng, ph m vi ạ", "D": "Trình đ , nh n th c ộ ậ ứ"}, "answer": "A"}, {"n": 81, "q": "M t trong nh ng đ c đi m c a đình công là: ộ ữ ặ ể ủ", "options": {"A": "NSDLĐ đ ng ra t ch c ứ ổ ứ", "B": "NLĐ ph i tham gia theo qui đ nh ả ị", "C": "Đ u tranh cho l i ích cá nhân ấ ợ", "D": "NLĐ t nguy n tham gia ự ệ"}, "answer": "D"}, {"n": 82, "q": "Hành đ ng ng ng vi c t m th i c a t p th c a NLĐ nh m đ t đ ộ ừ ệ ạ ờ ủ ậ ểủ ằ ạ ượ c nh ng yêu c u trong quá trình gi i quy t tranh ch p lao đ ng đ ữ ầ ả ế ấ ộ ượ c g i là: ọ", "options": {"A": "B x ếưở ng", "B": "Đình công", "C": "Bi u tình ể", "D": "Lãn công"}, "answer": "B"}, {"n": 83, "q": "Tranh ch p lao đ ng cá nhân là: ấ ộ", "options": {"A": "Tranh ch p gi a nh ng ng ấ ữ ữ ườ i qu n lí v i nhau ả ớ", "B": "Tranh ch p gi a cán b công đoàn và NSDLĐ ấ ữ ộ", "C": "Tranh ch p gi a nh ng NLĐ v i nhau ấ ữ ữ ớ", "D": "Tranh ch p cá nhân gi a NLĐ và NSDLĐ ấ ữ"}, "answer": "D"}, {"n": 84, "q": "Tranh ch p lao đ ng t p th là: ấ ộ ậ ể", "options": {"A": "Tranh ch p gi a nh ng ng ấ ữ ữ ườ i qu n lí v i nhau ả ớ", "B": "Tranh ch p gi a NLĐ và đ i di n c a h ấ ữ ạ ệ ủ ọ", "C": "Tranh ch p gi a nh ng NLĐ v i nhau ấ ữ ữ ớ", "D": "Tranh ch p gi a t p th NLĐ và NSDLĐ ấ ữ ậ ể"}, "answer": "D"}, {"n": 85, "q": "Khi có tranh ch p lao đ ng x y ra, các bên nên làm đ u tiên là: ấ ộ ả ầ", "options": {"A": "Tìm đ n tr ng tài ế ọ", "B": "Ti n hành đình công ế", "C": "Ti n hành th ế ươ ng l ượ ng", "D": "Ra tòa án"}, "answer": "C"}, {"n": 86, "q": "Các hình th c đ i tho i xã h i trong QHLĐ là: ứ ố ạ ộ", "options": {"A": "Chia s thông tin ẻ", "B": "Tham v n ấ", "C": "Th ươ ng l ượ ng", "D": "T t c đ u đúng ấ ảề"}, "answer": "D"}, {"n": 87, "q": "Th ươ ng l ượ ng t p th không đ ậ ể ượ c ti n hành : ế ở", "options": {"A": "C p doanh nghi p ấ ệ", "B": "C p ngành ấ", "C": "C p khu công nghi p ấ ệ", "D": "C p qu c gia ấ ố"}, "answer": "D"}, {"n": 88, "q": "Hình th c đ i tho i tr c ti p gi a NLĐ và NSDLĐ t i n i làm vi c là: ứ ố ạ ự ế ữ ạ ơ ệ", "options": {"A": "NLĐ h p v i NSDLĐ ọ ớ", "B": "NLĐ nh n công văn t phía NSDLĐ ậ ừ", "C": "NLĐ đ c thông báo trên b ng tin c a DN ọ ả ủ", "D": "NLĐ nh n mail t qu n lý tr c ti p ậ ừ ả ự ế"}, "answer": "A"}, {"n": 89, "q": "Hình th c đ i tho i gián ti p gi a NLĐ và NSDLĐ ứ ố ạ ế ữ", "options": {"A": "H p 10 phút ọ", "B": "H p gi i quy t khi u n i c a NLĐ ọ ả ế ế ạ ủ", "C": "Th ươ ng l ượ ng t p th ậ ể", "D": "Thông báo b ng công văn ằ"}, "answer": "D"}, {"n": 90, "q": "N i dung đ i tho i xã h i trong QHLĐ là: ộ ố ạ ộ", "options": {"A": "Ch nh ng v n đ liên quan đ n l i ích DN ỉ ữ ấ ề ế ợ", "B": "Ch nh ng v n đ liên quan đ n l i ích NLĐ ỉ ữ ấ ề ế ợ", "C": "Ch nh ng v n đ liên quan đ n chính sách, v n đ mang ỉ ữ ấ ề ế ấ ề", "D": "T t c nh ng v n đ mà các bên quan tâm ấ ả ữ ấ ề"}, "answer": "D"}, {"n": 91, "q": "Hình th c ti p xúc trong quan h lao đ ng đ ứ ế ệ ộ ượ c hi u là: ể", "options": {"A": "Các bên liên h , trao đ i nh ng v n đ c b n nh t mà mình quan tâm ệ ổ ữ ấ ềơ ả ấ", "B": "Các bên l y ý ki n c a nhau tr ấ ế ủ ướ c khi đ a ra quy t đ nh ư ế ị", "C": "Các bên th ươ ng l ượ ng v n đ mà mình quan tâm ấ ề", "D": "Các bên thông báo cho nhau nh ng n i dung liên quan đ n bên kia ữ ộ ế"}, "answer": "A"}, {"n": 92, "q": "Hình th c th ứ ươ ng l ượ ng trong QHLĐ đ ượ c hi u là: ể", "options": {"A": "Các bên liên h , trao đ i nh ng v n đ c b n nh t mà mình quan tâm ệ ổ ữ ấ ềơ ả ấ", "B": "Các bên tham v n ý ki n c a nhau tr ấ ế ủ ướ c khi đ a ra quy t đ nh ư ế ị", "C": "Các bên trao đ i, th o lu n, đàm phán v n đ mà mình quan tâm ổ ả ậ ấ ề", "D": "Các bên thông báo cho nhau nh ng n i dung liên quan đ n bên kia ữ ộ ế"}, "answer": "C"}, {"n": 93, "q": "Trong QHLĐ, th ươ ng l ượ ng t p th di n ra : ậ ể ễ ở", "options": {"A": "C p DN ấ", "B": "C p ngành ấ", "C": "C p đa doanh nghi p ấ ệ", "D": "T t c các đáp án ấ ả"}, "answer": "D"}, {"n": 94, "q": "Đi u ki n đ đ i tho i xã h i trong quan h lao đ ng hi u qu không bao ề ệ ểố ạ ộ ệ ộ ệ ả g m: ồ", "options": {"A": "Các bên có đ năng l c ủ ự", "B": "Có h th ng pháp lu t đ y đ , rõ ràng và có hi u qu cao ệ ố ậ ầ ủ ệ ả", "C": "Có h th ng thi t ch h tr đa d ng và hi u qu ệ ố ế ếỗ ợ ạ ệ ả", "D": "Có s ch đ o c a c quan qu n lý nhà n ự ỉ ạ ủ ơ ả ướ c"}, "answer": "D"}, {"n": 95, "q": "K t qu c a quá trình th ế ảủ ươ ng l ượ ng t p th thành công là: ậ ể", "options": {"A": "H p đ ng lao đ ng ợ ồ ộ", "B": "N i quy lao đ ng ộ ộ", "C": "Th a ỏướ c lao đ ng t p th ộ ậ ể", "D": "B quy t c ng x ộ ắứ ử"}, "answer": "C"}, {"n": 96, "q": "S n ph m c a th a thu n gi a t p th NLĐ v i NSDLĐ trong 1 DN là: ả ẩ ủ ỏ ậ ữ ậ ể ớ", "options": {"A": "Th a ỏướ c lao đ ng t p th ộ ậ ể", "B": "Th a ỏướ c nhóm doanh nghi p ệ", "C": "Th a ỏướ c ngành", "D": "H p đ ng lao đ ng ợ ồ ộ"}, "answer": "A"}, {"n": 97, "q": "Khi NSDLĐ mu n thay đ i n i dung lao đ ng thì: ố ổ ộ ộ", "options": {"A": "Ti n hành s a đ i và thông báo v i NLĐ ế ử ổ ớ", "B": "Ti n hành s a đ i và không c n thông báo v i NLĐ ế ử ổ ầ ớ", "C": "Hai bên ph i th ả ươ ng th ượ ng đ th ng nh t n i dung thay th ể ố ấ ộ ế", "D": "Hai bên th ng nh t thay đ i và có ý ki n c a công đoàn ố ấ ổ ế ủ"}, "answer": "C"}, {"n": 98, "q": "M c đích c a hình th c ti p xúc trong QHLĐ là: ụ ủ ứ ế", "options": {"A": "Đ xu t nh ng gi i pháp cho v n đ chung ề ấ ữ ả ấ ề", "B": "M c c nh ng đi u mà mình quan tâm ặ ả ữ ề", "C": "Xin ý ki n tham v n t các bên liên quan cho v n đ mình quan tâm ế ấ ừ ấ ề", "D": "Thi t l p s liên h v i nhau ế ậ ự ệớ"}, "answer": "D"}, {"n": 99, "q": "Chi n l ế ượ c phát tri n kinh t , nh ng qui đ nh pháp lý t phía nhà n ể ế ữ ị ừ ướ c đ ượ c hình thành t c ch : ừơ ế", "options": {"A": "C ch 2 bên ơ ế", "B": "C ch 3 bên ơ ế", "C": "C ch đi u ti t ơ ế ề ế", "D": "C ch t quy t ơ ếự ế"}, "answer": "B"}, {"n": 100, "q": "M c đích c a công tác an toàn, v sinh lao đ ng KHÔNG ph i: ụ ủ ệ ộ ả", "options": {"A": "B o đ m an toàn NLĐ ả ả", "B": "Thu kinh phí c a NLĐ ủ", "C": "B i d ồ ưỡ ng ph c h i k p th i và duy trì s c kh e NLĐ ụ ồ ị ờ ứ ỏ", "D": "B o v NLĐ tránh kh i các b nh ngh nghi p ả ệ ỏ ệ ề ệ"}, "answer": "B"}, {"n": 101, "q": "M t trong nh ng bi u hi n c a nguyên t c tôn tr ng là: ộ ữ ể ệ ủ ắ ọ", "options": {"A": "Ph n bi n t t c ả ệ ấ ả", "B": "Nói nhi u h n đ i tác ề ơ ố", "C": "L ng nghe tích c c ắ ự", "D": "Tranh lu n t i cùng ậ ớ"}, "answer": "C"}, {"n": 102, "q": "Công đoàn tham gia vào công tác chăm lo đ i s ng v t ch t và tinh th n ờ ố ậ ấ ầ c a NLĐ, đi u này th hi n: ủ ề ể ệ", "options": {"A": "Ch c năng phúc l i ứ ợ", "B": "Ch c năng đ i di n ứ ạ ệ", "C": "Ch c năng b o v ứ ả ệ", "D": "Ch c năng đi u ti t th tr ứ ề ế ị ườ ng lao đ ng ộ"}, "answer": "A"}, {"n": 103, "q": "Khi chia QHLĐ theo ti n l ề ươ ng, khen th ưở ng và k lu t, đào t o và phát ỷ ậ ạ tri n……. là ti p c n theo: ể ế ậ", "options": {"A": "Quá trình", "B": "Lĩnh v c ự", "C": "C p quan h ấ ệ", "D": "Tính ch t t ấ ươ ng tác"}, "answer": "B"}, {"n": 104, "q": "Đ t ch c đình công h p pháp, công đoàn ph i: ểổ ứ ợ ả", "options": {"A": "V n đ ng NLĐ t nh ng DN khác tham gia ậ ộ ừ ữ", "B": "Không công khai danh tính ban t ch c ổ ứ", "C": "Ti n hành l y ý ki n NLĐ b ng văn b n ế ấ ế ằ ả", "D": "Không c n thông báo cho NSDLĐ ầ"}, "answer": "C"}, {"n": 105, "q": "Đình công h p pháp có đ c đi m: ợ ặ ể", "options": {"A": "Có ít nh t 2 công ty đ ng t ch c ấ ồ ổ ứ", "B": "Ph i có nhi u t ch c cùng tham gia ả ề ổ ứ", "C": "Ch ti n hành trong ph m vi 1 t ch c ỉ ế ạ ổ ứ", "D": "Ti n hành trên ph m vi đ a ph ế ạ ị ươ ng"}, "answer": "C"}, {"n": 106, "q": "M c đích c a DN khi tham gia lao đ ng t p th nhóm DN: ụ ủ ộ ậ ể", "options": {"A": "Có đ ượ c s h tr t các DN ựỗ ợừ", "B": "Duy trì đ ượ c ngu n nhân l c b n v ng ồ ự ề ữ", "C": "Gi m chi phí lao đ ng ả ộ", "D": "T t c các đáp án đ u đúng ấ ả ề"}, "answer": "D"}, {"n": 107, "q": "NSDLĐ đang có tranh ch p lao đ ng v i công nhân Nguy n Văn A v ấ ộ ớ ễ ề th c hi n đi u kho n thanh toán làm thêm gi . Theo cách phân bi t lo i v ch th , ự ệ ề ả ờ ệ ạ ề ủ ể đây là tranh ch p lao đ ng: ấ ộ", "options": {"A": "T p th ậ ể", "B": "Cá nhân", "C": "Có t ch c ổ ứ", "D": "T p h p ậ ợ"}, "answer": "B"}, {"n": 108, "q": "N i quy lao đ ng đ ộ ộ ượ c ban hành trong DN là đ : ể", "options": {"A": "T o ra tr t t , an toàn, b o m t trong quá trình s n xu t, kinh doanh ạ ậ ự ả ậ ả ấ", "B": "H n ch quy n l c c a NLĐ ạ ế ề ự ủ", "C": "Gia tăng quy n l c c a DN ề ự ủ", "D": "B o v quy n l i c a nhà n ả ệ ề ợ ủ ướ c"}, "answer": "A"}, {"n": 109, "q": "Hình th c tr l ứ ảươ ng cho NLĐ do:", "options": {"A": "NSDLĐ quy t đ nh ế ị", "B": "Nhà n ướ c quy t đ nh ế ị", "C": "Đ i di n NLĐ quy t đ nh ạ ệ ế ị", "D": "NLĐ quy t đ nh ế ị"}, "answer": "A"}, {"n": 110, "q": "Trên th c t , ch th quan h lao đ ng b t bình đ ng v i nhau vì: ự ế ủ ể ệ ộ ấ ẳ ớ", "options": {"A": "Đ a v khác nhau ị ị", "B": "S l ốượ ng thành viên khác nhau", "C": "Tính cách khác nhau", "D": "Uy tín khác nhau"}, "answer": "A"}, {"n": 111, "q": "Khi xem xét QHLĐ theo quá trình là ph i xem xét nh ng m i quan h ả ữ ố ệ lao đ ng th i đi m: ộ ở ờ ể", "options": {"A": "Tr ướ c và trong quá trình mua bán, s d ng s c lao đ ng ửụ ứ ộ", "B": "Tr ướ c, trong và sau quá trình mua bán s c lao đ ng ứ ộ", "C": "Trong quá trình mua bán và s d ng s c lao đ ng ửụ ứ ộ", "D": "Trong quá trình s d ng và đào t o lao đ ng ửụ ạ ộ"}, "answer": "B"}, {"n": 112, "q": "Nguyên t c duy trì quan h lao đ ng KHÔNG bao g m: ắ ệ ộ ồ", "options": {"A": "T đ nh đo t ựị ạ", "B": "Tôn tr ng ọ", "C": "H p tác tích c c ợ ự", "D": "Th ươ ng l ượ ng"}, "answer": "A"}, {"n": 113, "q": "Hình th c đ ứ ượ c s d ng khi x y ra tranh ch p lao đ ng: ửụ ả ấ ộ", "options": {"A": "Tham v n ấ", "B": "Chia s thông tin ẻ", "C": "Th ươ ng l ượ ng", "D": "T t c đáp án đ u đúng ấ ả ề"}, "answer": "C"}, {"n": 114, "q": "Quy trình đúng khi ti n hành gi i quy t khi u n i, b t bình n i b : ế ả ế ế ạ ấ ộ ộ", "options": {"A": "Nh ngay c quan qu n lý nhà n ớ ơ ả ướ c can thi p gi i quy t ệ ả ế", "B": "NSDLĐ h p v i NLĐ đ gi i quy t ọ ớ ể ả ế", "C": "H p đ i di n công đoàn, NLĐ, NSDLĐ đ gi i quy t ọ ạ ệ ể ả ế", "D": "NSDLĐ h p công đoàn đ gi i quy t ọ ể ả ế"}, "answer": "C"}, {"n": 115, "q": "M c đích c a vi c thi t l p và duy trì lao đ ng t i n i làm vi c là đ : ụ ủ ệ ế ậ ộ ạ ơ ệ ể", "options": {"A": "Tăng c ườ ng đ i tho i xã h i ố ạ ộ", "B": "Tăng doanh thu thông qua ti n ph t do vi ph m k lu t ề ạ ạ ỷ ậ", "C": "Tăng l i nhu n thông qua ti n ph t do vi ph m k lu t ợ ậ ề ạ ạ ỷ ậ", "D": "Qu n lý, đi u hành quá trình lao đ ng s n xu t ả ề ộ ả ấ"}, "answer": "D"}, {"n": 116, "q": "Bi n pháp DN nên s d ng khi x y ra đình công t phát: ệ ửụ ả ự", "options": {"A": "Sa th i nh ng NLĐ đ ng ra t ch c đình công ả ữ ứ ổ ứ", "B": "K t h p đ i tho i v i NLĐ và th ế ợ ố ạ ớ ươ ng l ượ ng đ gi i quy t v n đ ể ả ế ấ ề", "C": "Liên h ngay v i c quan qu n lý nhà n ệ ớ ơ ả ướ c đ h gi i quy t v n đ ểọ ả ế ấ ề", "D": "Ch c quan qu n lý nhà n ờơ ả ướ c xu ng gi i quy t v n đ ố ả ế ấ ề"}, "answer": "B"}, {"n": 117, "q": "C ch 2 bên là cách th c mà NLĐ và NSDLĐ gi i quy t v n đ theo ơ ế ứ ả ế ấ ề h ướ ng:", "options": {"A": "Đ u tranh ấ", "B": "Nh ượ ng b ộ", "C": "H p tác ợ", "D": "Th a hi p ỏ ệ"}, "answer": "C"}, {"n": 118, "q": "C ch 2 bên v n hành c p: ơ ế ậ ởấ", "options": {"A": "Ngành và qu c gia ố", "B": "Qu c gia và qu c t ố ố ế", "C": "Ngành và doanh nghi p ệ", "D": "Doanh nghi p và qu c gia ệ ố"}, "answer": "C"}, {"n": 119, "q": "Đ duy trì quan h lao đ ng hài hòa và n đ nh, các ch th nên s d ng ể ệ ộ ổ ị ủ ể ửụ cách th c: ứ", "options": {"A": "Đình công", "B": "Đ i tho i ố ạ", "C": "B x ếưở ng", "D": "Áp đ t ặ"}, "answer": "B"}, {"n": 120, "q": "N i dung b t bu c ph i có trong h p đ ng lao đ ng, KHÔNG bao g m: ộ ắ ộ ả ợ ồ ộ ồ", "options": {"A": "Th i h n h p đ ng ờ ạ ợ ồ", "B": "Công vi c và đi u ki n làm vi c ệ ề ệ ệ", "C": "Th ưở ng", "D": "M c l ứ ươ ng, ch đ nâng b c, nâng l ếộ ậ ươ ng"}, "answer": "C"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 120 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length + " (câu " + item.n + ")";
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  if(mode !== 'practice'){ document.getElementById('scoreLive').textContent = ""; return; }
+  let done = 0, right = 0;
+  order.forEach((it, i) => { if(checkedPractice[i]){ done++; if(picked[i] !== undefined && it.options[picked[i]].text === it.answerText) right++; } });
+  document.getElementById('scoreLive').textContent = done ? ("Đúng " + right + "/" + done) : "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+</body>
+</html>
